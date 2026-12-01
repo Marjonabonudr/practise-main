@@ -1,5 +1,9 @@
 import React, { useState } from 'react';
 import api, { errMsg } from '../../api';
+import Button from '../../components/ui/Button';
+import Icon from '../../components/ui/Icon';
+import { PasswordField } from '../../components/ui/FormField';
+import '../Login/login.css';
 
 // Taklif havolasi orqali parol o'rnatish (rol va email tokenning ichida, foydalanuvchi o'zgartira olmaydi)
 export default function Register({ token }) {
@@ -18,26 +22,76 @@ export default function Register({ token }) {
     try {
       await api.post('/users/register', { token, password });
       setDone(true);
-    } catch (err) { setError(errMsg(err)); }
-    finally { setBusy(false); }
+    } catch (err) {
+      setError(errMsg(err));
+    } finally {
+      setBusy(false);
+    }
   };
 
   return (
-    <div style={{ maxWidth: 380, margin: '4rem auto', padding: '1rem' }}>
-      <h2>Akkauntni faollashtirish</h2>
-      {done ? (
-        <>
-          <p>Akkaunt yaratildi. Endi tizimga kirishingiz mumkin.</p>
-          <button onClick={() => { window.location.href = '/'; }}>Kirish sahifasiga o‘tish</button>
-        </>
-      ) : (
-        <form onSubmit={submit} style={{ display: 'grid', gap: '0.75rem' }}>
-          <input type="password" placeholder="Yangi parol (8+ belgi)" value={password} onChange={(e) => setPassword(e.target.value)} required />
-          <input type="password" placeholder="Parolni takrorlang" value={again} onChange={(e) => setAgain(e.target.value)} required />
-          {error && <div style={{ color: '#b91c1c' }}>{error}</div>}
-          <button type="submit" disabled={busy}>{busy ? 'Saqlanmoqda...' : 'Akkaunt yaratish'}</button>
-        </form>
-      )}
+    <div className="auth-shell">
+      <div className="card auth-card">
+        <div className="auth-brand">
+          <div className="auth-brand__mark" aria-hidden="true">A</div>
+          <div>
+            <span className="u-eyebrow">Taklif orqali kirish</span>
+            <h1 className="auth-brand__title">Akkauntni faollashtirish</h1>
+          </div>
+        </div>
+
+        {done ? (
+          <>
+            <div className="alert alert--info">
+              <span className="alert__icon">
+                <Icon name="check-circle" size={18} />
+              </span>
+              <span>Akkaunt yaratildi. Endi tizimga kirishingiz mumkin.</span>
+            </div>
+            <Button
+              variant="primary"
+              size="lg"
+              block
+              iconRight="arrow-right"
+              onClick={() => {
+                window.location.href = '/';
+              }}
+            >
+              Kirish sahifasiga o‘tish
+            </Button>
+          </>
+        ) : (
+          <form onSubmit={submit} className="auth-fields">
+            <PasswordField
+              label="Yangi parol (kamida 8 belgi)"
+              placeholder="••••••••"
+              required
+              value={password}
+              onChange={setPassword}
+            />
+            <PasswordField
+              label="Parolni takrorlang"
+              placeholder="••••••••"
+              required
+              value={again}
+              onChange={setAgain}
+            />
+
+            {error && (
+              <div className="alert alert--error" role="alert">
+                <span className="alert__icon">
+                  <Icon name="alert" size={16} />
+                </span>
+                <span>{error}</span>
+              </div>
+            )}
+
+            <Button type="submit" variant="primary" size="lg" block loading={busy}>
+              {busy ? 'Saqlanmoqda...' : 'Akkaunt yaratish'}
+            </Button>
+          </form>
+        )}
+      </div>
     </div>
   );
 }

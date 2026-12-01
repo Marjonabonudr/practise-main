@@ -1,73 +1,169 @@
 /* =========================================================
-   AMALIYOT — dizayn tokenlari
+   AMALIYOT — dizayn tokenlari (Light & Dark)
    ========================================================= */
 
 :root {
   color-scheme: light;
 
-  /* Primary color for buttons and special UI parts */
-  --color-primary: #062557;   /* dark blue */
+  /* Asosiy brend rangi (to'q ko'k) */
+  --color-primary: #062557;
+  --color-primary-hover: #0a357a;
 
-  /* Light‑mode background */
-  --paper: #E9E9F0;
-  --paper-2: #ece5d7;
-  --paper-3: #e2d9c7;
-  --white: #fffdf8;
-  --surface: #fffdf8;
+  /* Light rejim fonlari */
+  --paper: #e9e9f0;
+  --paper-2: #dfe2ec;
+  --paper-3: #d2d6e4;
+  --white: #ffffff;
+  --surface: #ffffff;
 
-  /* Ink (text) */
-  --ink: #16181c;
-  --ink-2: #2b2f36;
-  --ink-3: #4a4f58;
-  --muted: #6d6b63;
-  --muted-2: #8a877d;
+  /* Matn (siyoh) ranglari */
+  --ink: #111827;
+  --ink-2: #1f2937;
+  --ink-3: #374151;
+  --muted: #5b6474;
+  --muted-2: #7c8596;
 
-  /* Lines */
-  --line: #ddd4c3;
-  --line-2: #cabfa9;
+  /* Chiziqlar */
+  --line: #d4d8e4;
+  --line-2: #b8bfd2;
 
-  /* Accent – primary */
+  /* Aksentlar */
   --accent: var(--color-primary);
-  --accent-ink: #ffffff;
+  --accent-ink: #041c3b;
   --accent-soft: rgba(6, 37, 87, 0.1);
-  --accent-tint: #041c3b;
+  --accent-tint: #eef2fa;
 
-  /* Teal & Amber (extra palette, not used for primary) */
+  /* Sidebar (chap menyu) */
+  --rail-bg: #0a1024;
+  --rail-accent: #3b82f6;
+  --rail-fg: #f8fafc;
+
+  /* Topbar foni */
+  --topbar-bg: rgba(233, 233, 240, 0.88);
+
+  /* Qo'shimcha palitra */
   --teal: #1e6b5c;
   --teal-soft: #d7e8e2;
   --teal-tint: #eef6f3;
   --amber: #a9740f;
   --amber-soft: #f7e7c2;
   --amber-tint: #fdf6e6;
+  --purple: #6d28d9;
+  --purple-soft: #ede9fe;
+
+  /* Semantik holat ranglari */
+  --ok: #1f6f43;
+  --ok-soft: #dcfce7;
+  --danger: #b42318;
+  --danger-soft: #fee4e2;
+  --info: #1d4ed8;
+  --info-soft: #dbeafe;
+
+  /* Amaliyot holatlari (pill) */
+  --st-placed-bg: var(--info-soft);
+  --st-placed-fg: #1e3a8a;
+  --st-ongoing-bg: var(--ok-soft);
+  --st-ongoing-fg: #14532d;
+  --st-paused-bg: var(--amber-soft);
+  --st-paused-fg: #78350f;
+  --st-terminated-bg: var(--danger-soft);
+  --st-terminated-fg: #7f1d1d;
+  --st-completed-bg: #e2e8f0;
+  --st-completed-fg: #334155;
 
   /* Radius */
-  --r-xs: 3px;
+  --r-xs: 4px;
   --r-sm: 6px;
   --r-md: 10px;
   --r-lg: 16px;
   --r-pill: 999px;
 
-  /* Shadows */
+  /* Soyalar */
   --shadow-hard: 3px 3px 0 var(--ink);
   --shadow-hard-sm: 2px 2px 0 var(--ink);
-  --shadow-soft: 0 1px 2px rgba(22,24,28,0.07);
-  --shadow-lift: 0 10px 30px -12px rgba(22,24,28,0.28);
+  --shadow-soft: 0 1px 3px rgba(17, 24, 39, 0.08);
+  --shadow-lift: 0 14px 34px -12px rgba(17, 24, 39, 0.28);
 
-  /* Fonts */
+  /* Shriftlar */
   --font-body: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
   --font-display: 'Fraunces', 'Iowan Old Style', Georgia, 'Times New Roman', serif;
   --font-mono: 'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
 
-  /* Layout */
+  /* O'lchamlar va masofalar */
   --sidebar-w: 264px;
   --topbar-h: 68px;
   --page-max: 1560px;
   --gap: 20px;
   --gap-sm: 12px;
   --gap-lg: 28px;
+  --spacing-xs: 4px;
+  --spacing-sm: 8px;
+  --spacing-md: 14px;
+  --spacing-lg: 22px;
 
-  /* Transitions */
-  --ease: cubic-bezier(0.22,0.61,0.36,1);
+  /* Animatsiyalar */
+  --ease: cubic-bezier(0.22, 0.61, 0.36, 1);
   --t-fast: 120ms var(--ease);
   --t-mid: 220ms var(--ease);
+}
+
+/* Dark rejim (#0A0F20 fon) */
+[data-theme="dark"] {
+  color-scheme: dark;
+
+  --paper: #0a0f20;
+  --paper-2: #111830;
+  --paper-3: #192344;
+  --white: #ffffff;
+  --surface: #111830;
+
+  --ink: #f1f5f9;
+  --ink-2: #e2e8f0;
+  --ink-3: #cbd5e1;
+  --muted: #94a3b8;
+  --muted-2: #64748b;
+
+  --line: #212c4d;
+  --line-2: #31406c;
+
+  --accent: #3b82f6;
+  --accent-ink: #2563eb;
+  --accent-soft: rgba(59, 130, 246, 0.18);
+  --accent-tint: rgba(59, 130, 246, 0.1);
+
+  --rail-bg: #070b18;
+  --rail-accent: #60a5fa;
+  --topbar-bg: rgba(10, 15, 32, 0.88);
+
+  --teal: #2dd4bf;
+  --teal-soft: rgba(45, 212, 191, 0.16);
+  --teal-tint: rgba(45, 212, 191, 0.08);
+  --amber: #f59e0b;
+  --amber-soft: rgba(245, 158, 11, 0.18);
+  --amber-tint: rgba(245, 158, 11, 0.08);
+  --purple: #a78bfa;
+  --purple-soft: rgba(167, 139, 250, 0.18);
+
+  --ok: #34d399;
+  --ok-soft: rgba(52, 211, 153, 0.16);
+  --danger: #f87171;
+  --danger-soft: rgba(248, 113, 113, 0.16);
+  --info: #60a5fa;
+  --info-soft: rgba(96, 165, 250, 0.16);
+
+  --st-placed-bg: rgba(96, 165, 250, 0.18);
+  --st-placed-fg: #93c5fd;
+  --st-ongoing-bg: rgba(52, 211, 153, 0.18);
+  --st-ongoing-fg: #6ee7b7;
+  --st-paused-bg: rgba(245, 158, 11, 0.18);
+  --st-paused-fg: #fcd34d;
+  --st-terminated-bg: rgba(248, 113, 113, 0.18);
+  --st-terminated-fg: #fca5a5;
+  --st-completed-bg: rgba(148, 163, 184, 0.18);
+  --st-completed-fg: #cbd5e1;
+
+  --shadow-hard: 3px 3px 0 #02040a;
+  --shadow-hard-sm: 2px 2px 0 #02040a;
+  --shadow-soft: 0 1px 3px rgba(0, 0, 0, 0.35);
+  --shadow-lift: 0 16px 36px -12px rgba(0, 0, 0, 0.65);
 }

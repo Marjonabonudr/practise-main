@@ -1,0 +1,37 @@
+.drawer-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 800;
+  background: rgba(10, 15, 32, 0.56);
+  backdrop-filter: blur(3px);
+}
+
+.drawer {
+  position: relative;
+  width: min(288px, 84vw);
+  height: 100%;
+  background: var(--rail-bg);
+  box-shadow: var(--shadow-lift);
+  overflow: hidden;
+}
+
+.drawer-close {
+  position: absolute;
+  top: 14px;
+  right: 14px;
+  z-index: 10;
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  border-radius: var(--r-sm);
+  background: rgba(255, 255, 255, 0.08);
+  color: var(--white);
+  cursor: pointer;
+  transition: background-color var(--t-fast);
+}
+
+.drawer-close:hover {
+  background: rgba(255, 255, 255, 0.18);
+}

@@ -14,7 +14,7 @@
   font-size: 13.5px;
   font-weight: 600;
   letter-spacing: -0.005em;
-  border: 1px solid var(--ink);
+  border: 1px solid var(--line-2);
   border-radius: var(--r-sm);
   background: var(--surface);
   color: var(--ink);
@@ -22,17 +22,18 @@
   white-space: nowrap;
   transition: transform var(--t-fast), box-shadow var(--t-fast), background-color var(--t-fast),
     color var(--t-fast), border-color var(--t-fast);
-  box-shadow: var(--shadow-hard-sm);
+  box-shadow: var(--shadow-soft);
 }
 
 .btn:hover:not(:disabled) {
   transform: translate(-1px, -1px);
-  box-shadow: var(--shadow-hard);
+  border-color: var(--ink);
+  box-shadow: var(--shadow-hard-sm);
 }
 
 .btn:active:not(:disabled) {
   transform: translate(1px, 1px);
-  box-shadow: 0 0 0 var(--ink);
+  box-shadow: none;
 }
 
 .btn:disabled {
@@ -43,23 +44,25 @@
 }
 
 .btn--primary {
-  background: var(--ink);
+  background: var(--color-primary);
   color: var(--white);
-  border-color: var(--ink);
+  border-color: var(--color-primary);
 }
 
 .btn--primary:hover:not(:disabled) {
-  background: var(--ink-2);
+  background: var(--color-primary-hover);
+  border-color: var(--color-primary-hover);
 }
 
 .btn--accent {
   background: var(--accent);
   color: var(--white);
-  border-color: var(--ink);
+  border-color: var(--accent);
 }
 
 .btn--accent:hover:not(:disabled) {
   background: var(--accent-ink);
+  border-color: var(--accent-ink);
 }
 
 .btn--ghost {
@@ -70,20 +73,23 @@
 }
 
 .btn--ghost:hover:not(:disabled) {
-  background: rgba(22, 24, 28, 0.055);
+  background: var(--accent-soft);
+  border-color: transparent;
   box-shadow: none;
   transform: none;
   color: var(--ink);
 }
 
 .btn--outline {
-  background: transparent;
+  background: var(--surface);
   box-shadow: none;
   border-color: var(--line-2);
+  color: var(--ink-2);
 }
 
 .btn--outline:hover:not(:disabled) {
-  border-color: var(--ink);
+  border-color: var(--accent);
+  color: var(--ink);
   box-shadow: var(--shadow-hard-sm);
 }
 
@@ -174,7 +180,7 @@
   padding: 9px 12px;
   font-size: 14px;
   color: var(--ink);
-  background: var(--white);
+  background: var(--surface);
   border: 1px solid var(--line-2);
   border-radius: var(--r-sm);
   transition: border-color var(--t-fast), box-shadow var(--t-fast), background-color var(--t-fast);
@@ -195,9 +201,9 @@
 .input:focus,
 .textarea:focus,
 .select:focus {
-  border-color: var(--ink);
-  box-shadow: 0 0 0 3px rgba(217, 72, 42, 0.16);
-  background: var(--white);
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px var(--accent-soft);
+  background: var(--surface);
 }
 
 .input:disabled,
@@ -228,6 +234,10 @@
   background-repeat: no-repeat;
   background-position: right 12px center;
   cursor: pointer;
+}
+
+[data-theme="dark"] .select {
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'><path d='M2 4.2 6 8l4-3.8' fill='none' stroke='%23cbd5e1' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/></svg>");
 }
 
 .select--sm,
@@ -313,7 +323,7 @@
   margin: 0;
   border: 1px solid var(--line-2);
   border-radius: var(--r-xs);
-  background: var(--white);
+  background: var(--surface);
   cursor: pointer;
   display: grid;
   place-content: center;
@@ -332,8 +342,8 @@
 }
 
 .check input:checked {
-  background: var(--ink);
-  border-color: var(--ink);
+  background: var(--accent);
+  border-color: var(--accent);
 }
 
 .check input:checked::after {
@@ -388,16 +398,16 @@
   color: var(--st-completed-fg);
 }
 .pill--open {
-  background: var(--danger-soft);
-  color: #8a2018;
+  background: var(--st-terminated-bg);
+  color: var(--st-terminated-fg);
 }
 .pill--progress {
-  background: var(--amber-soft);
-  color: #7c5305;
+  background: var(--st-paused-bg);
+  color: var(--st-paused-fg);
 }
 .pill--resolved {
-  background: var(--ok-soft);
-  color: #215430;
+  background: var(--st-ongoing-bg);
+  color: var(--st-ongoing-fg);
 }
 .pill--neutral {
   background: var(--paper-2);
@@ -405,7 +415,7 @@
 }
 .pill--accent {
   background: var(--accent-soft);
-  color: var(--accent-ink);
+  color: var(--accent);
 }
 .pill--outline {
   border-color: var(--line-2);

@@ -1,63 +1,66 @@
-.problem-card-box {
-    background: #ffffff;
-    padding: 1.25rem;
-    border-radius: 8px;
-    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
-    margin-bottom: 1rem;
-    border-left: 4px solid #d1d5db;
-    transition: transform 0.2s ease;
+.problem-card {
+  padding: 15px 16px;
+  border-left: 3px solid var(--line-2);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  transition: transform var(--t-fast), box-shadow var(--t-fast);
 }
 
-.problem-card-box:hover {
-    transform: translateY(-2px);
+.problem-card:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-hard-sm);
 }
 
-/* TZ: Ochiq / Jarayonda / Hal qilindi holatlari uchun ranglar */
-.problem-card-box.open { border-left-color: #ef4444; }
-.problem-card-box.progress { border-left-color: #f59e0b; }
-.problem-card-box.resolved { border-left-color: #10b981; }
-
-.problem-card-header {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    margin-bottom: 0.75rem;
+.problem-card--open {
+  border-left-color: var(--danger);
 }
 
-.problem-title {
-    margin: 0;
-    font-size: 1rem;
-    font-weight: 600;
-    color: #1f2937;
+.problem-card--progress {
+  border-left-color: var(--amber);
 }
 
-.status-badge-card {
-    font-size: 0.75rem;
-    font-weight: 700;
-    padding: 0.25rem 0.5rem;
-    border-radius: 4px;
+.problem-card--resolved {
+  border-left-color: var(--ok);
 }
 
-.status-badge-card.open { background-color: #fee2e2; color: #991b1b; }
-.status-badge-card.progress { background-color: #fef3c7; color: #92400e; }
-.status-badge-card.resolved { background-color: #d1fae5; color: #065f46; }
-
-.problem-desc {
-    margin: 0 0 1rem 0;
-    font-size: 0.875rem;
-    color: #4b5563;
-    line-height: 1.4;
+.problem-card__head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
 }
 
-.problem-footer {
-    display: flex;
-    justify-content: space-between;
-    font-size: 0.75rem;
-    color: #6b7280;
-    border-top: 1px solid #f3f4f6;
-    padding-top: 0.75rem;
+.problem-card__title {
+  margin: 0;
+  font-family: var(--font-body);
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.35;
+  color: var(--ink);
 }
 
-.problem-meta {
-    font-weight: 500;
+.problem-card__desc {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--ink-3);
+}
+
+.problem-card__foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding-top: 10px;
+  border-top: 1px solid var(--line);
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.problem-card__meta {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
 }
