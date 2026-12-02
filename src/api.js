@@ -1,6 +1,6 @@
 import axios from 'axios';
 
-export const API = import.meta.env.VITE_API_URL || 'http://localhost:3000/api';
+export const API = import.meta.env.VITE_API_URL || 'https://practise-back.onrender.com/api-docs/';
 
 // timeout 60s: Render bepul tarifida server uyg'onishi ~30-50 soniya olishi mumkin
 const api = axios.create({ baseURL: API, timeout: 60000 });
