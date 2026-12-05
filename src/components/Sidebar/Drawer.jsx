@@ -16,7 +16,7 @@ const drawerVariants = {
   exit: { x: '-100%' },
 };
 
-const Drawer = ({ isOpen, onClose, activeTab, setActiveTab, counts, onLogout }) => {
+const Drawer = ({ isOpen, onClose, items, activeKey, onSelect, user, onLogout }) => {
   useEffect(() => {
     if (!isOpen) return undefined;
     const onKey = (e) => {
@@ -60,9 +60,10 @@ const Drawer = ({ isOpen, onClose, activeTab, setActiveTab, counts, onLogout }) 
             </button>
             <Sidebar
               inDrawer
-              activeTab={activeTab}
-              setActiveTab={setActiveTab}
-              counts={counts}
+              items={items}
+              activeKey={activeKey}
+              onSelect={onSelect}
+              user={user}
               onLogout={onLogout}
               onNavigate={onClose}
             />

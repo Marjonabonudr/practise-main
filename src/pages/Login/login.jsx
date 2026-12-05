@@ -1,13 +1,12 @@
 import React, { useState } from 'react';
-import { useTranslation } from 'react-i18next';
-import api, { errMsg } from '../../api';
+import api, { errMsg, setToken } from '../../api';
 import Button from '../../components/ui/Button';
 import Icon from '../../components/ui/Icon';
 import { TextField, PasswordField } from '../../components/ui/FormField';
 import './login.css';
 
+// Faqat o'zbek lotin interfeysi (TZ 1). Ochiq ro'yxatdan o'tish yo'q: akkaunt faqat taklif havolasi orqali ochiladi.
 const Login = ({ onLoginSuccess }) => {
-  const { t, i18n } = useTranslation();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [error, setError] = useState('');
@@ -21,19 +20,13 @@ const Login = ({ onLoginSuccess }) => {
     localStorage.setItem('theme', next);
   };
 
-  const toggleLang = () => {
-    const next = i18n.language === 'uz' ? 'en' : 'uz';
-    i18n.changeLanguage(next);
-    localStorage.setItem('i18nLang', next);
-  };
-
   const handleSubmit = async (e) => {
     e.preventDefault();
     setError('');
     setLoading(true);
     try {
-      const { data } = await api.post('/users/login', { email, password });
-      localStorage.setItem('token', data.token);
+      const { data } = await api.post('/users/login', { email: email.trim(), password });
+      setToken(data.token);
       onLoginSuccess();
     } catch (err) {
       setError(errMsg(err));
@@ -45,16 +38,8 @@ const Login = ({ onLoginSuccess }) => {
   return (
     <div className="auth-shell">
       <div className="auth-topbar">
-        <Button variant="ghost" size="sm" icon="globe" onClick={toggleLang}>
-          {(i18n.language || 'uz').toUpperCase()}
-        </Button>
-        <Button
-          variant="outline"
-          size="sm"
-          icon={theme === 'light' ? 'moon' : 'sun'}
-          onClick={toggleTheme}
-        >
-          {theme === 'light' ? t('themeDark') : t('themeLight')}
+        <Button variant="outline" size="sm" icon={theme === 'light' ? 'moon' : 'sun'} onClick={toggleTheme}>
+          {theme === 'light' ? 'Tungi' : 'Kunduzgi'}
         </Button>
       </div>
 
@@ -63,42 +48,26 @@ const Login = ({ onLoginSuccess }) => {
           <div className="auth-brand__mark" aria-hidden="true">A</div>
           <div>
             <span className="u-eyebrow">Amaliyot tizimi</span>
-            <h1 className="auth-brand__title">{t('loginTitle')}</h1>
+            <h1 className="auth-brand__title">Tizimga kirish</h1>
           </div>
         </div>
 
-        <p className="auth-subtitle">{t('loginSubtitle')}</p>
+        <p className="auth-subtitle">Email va parolingizni kiriting. Akkaunt yo‘qmi yoki parolni unutdingizmi? Koordinatordan havola so‘rang.</p>
 
         <div className="auth-fields">
-          <TextField
-            label={t('email')}
-            type="email"
-            icon="mail"
-            required
-            placeholder="name@company.uz"
-            value={email}
-            onChange={setEmail}
-          />
-          <PasswordField
-            label={t('password')}
-            required
-            placeholder="••••••••"
-            value={password}
-            onChange={setPassword}
-          />
+          <TextField label="Email" type="email" icon="mail" required placeholder="name@company.uz" value={email} onChange={setEmail} autoComplete="username" />
+          <PasswordField label="Parol" required placeholder="••••••••" value={password} onChange={setPassword} autoComplete="current-password" />
         </div>
 
         {error && (
           <div className="alert alert--error" role="alert">
-            <span className="alert__icon">
-              <Icon name="alert" size={16} />
-            </span>
+            <span className="alert__icon"><Icon name="alert" size={16} /></span>
             <span>{error}</span>
           </div>
         )}
 
         <Button type="submit" variant="primary" size="lg" block loading={loading}>
-          {loading ? t('loggingIn') : t('loginBtn')}
+          {loading ? 'Kirilmoqda…' : 'Kirish'}
         </Button>
       </form>
     </div>
