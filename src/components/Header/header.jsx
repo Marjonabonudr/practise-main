@@ -1,118 +1,53 @@
 import React, { useEffect, useState } from 'react';
-import { useTranslation } from 'react-i18next';
 import Button from '../ui/Button';
 import Icon from '../ui/Icon';
 import Drawer from '../Sidebar/Drawer';
+import { fmtDate } from '../../lib/format';
 import './header.css';
 
-const TAB_KEYS = {
-  dashboard: 'dashboard',
-  students: 'students',
-  companies: 'companies',
-  problems: 'problems',
-};
-
-const Header = ({ activeTab = 'dashboard', setActiveTab, counts, onLogout }) => {
-  const { t, i18n } = useTranslation();
+// Sana serverdan keladi (Asia/Tashkent) — brauzer vaqti/vaqt mintaqasiga bog'liq emas.
+// Brauzer xotirasi faqat interfeys sozlamasi (mavzu) uchun ishlatiladi.
+const Header = ({ crumb, today, items, activeKey, onSelect, user, onLogout, unread = 0, onBell }) => {
   const [isDrawerOpen, setDrawerOpen] = useState(false);
   const [theme, setTheme] = useState(() => localStorage.getItem('theme') || 'light');
-  const [todayDate] = useState(() => new Date());
 
   useEffect(() => {
     document.documentElement.setAttribute('data-theme', theme);
     localStorage.setItem('theme', theme);
   }, [theme]);
 
-  const toggleTheme = () => {
-    setTheme((prev) => (prev === 'light' ? 'dark' : 'light'));
-  };
-
-  const toggleLang = () => {
-    const next = i18n.language === 'uz' ? 'en' : 'uz';
-    i18n.changeLanguage(next);
-    localStorage.setItem('i18nLang', next);
-  };
-
-  const handleLogout = () => {
-    if (onLogout) {
-      onLogout();
-    } else {
-      localStorage.clear();
-      window.location.reload();
-    }
-  };
-
-  const today = todayDate.toLocaleDateString(i18n.language === 'en' ? 'en-GB' : 'uz-UZ', {
-    day: '2-digit',
-    month: 'short',
-    year: 'numeric',
-  });
-
   return (
     <>
       <header className="topbar">
-        <button
-          type="button"
-          className="topbar__menu"
-          onClick={() => setDrawerOpen(true)}
-          aria-label="Menyuni ochish"
-        >
+        <button type="button" className="topbar__menu" onClick={() => setDrawerOpen(true)} aria-label="Menyuni ochish">
           <Icon name="menu" size={18} />
         </button>
 
         <div className="crumbs">
-          <span>{t('brandName')}</span>
+          <span>Algoritm</span>
           <span className="crumbs__sep">/</span>
-          <span className="crumbs__current">{t(TAB_KEYS[activeTab] || 'dashboard')}</span>
+          <span className="crumbs__current">{crumb}</span>
         </div>
 
         <div className="topbar__spacer" />
 
-        <span className="topbar__date">{today}</span>
+        {today && <span className="topbar__date">{fmtDate(today)}</span>}
         <span className="topbar__divider" />
 
         <div className="topbar__actions">
-          <Button
-            variant="ghost"
-            size="sm"
-            icon="globe"
-            onClick={toggleLang}
-            title="Tilni almashtirish"
-          >
-            {(i18n.language || 'uz').toUpperCase()}
+          <Button variant="ghost" size="sm" icon="bell" onClick={onBell} title="Eslatmalar" aria-label={`Eslatmalar${unread ? `: ${unread} ta o‘qilmagan` : ''}`}>
+            {unread > 0 ? <span className="pill pill--accent" style={{ padding: '0 7px' }}>{unread}</span> : null}
           </Button>
-
-          <Button
-            variant="outline"
-            size="sm"
-            icon={theme === 'light' ? 'moon' : 'sun'}
-            onClick={toggleTheme}
-            title={t('themeToggle')}
-          >
-            <span className="topbar__btn-label">
-              {theme === 'light' ? t('themeDark') : t('themeLight')}
-            </span>
+          <Button variant="outline" size="sm" icon={theme === 'light' ? 'moon' : 'sun'} onClick={() => setTheme((p) => (p === 'light' ? 'dark' : 'light'))} title="Mavzu">
+            <span className="topbar__btn-label">{theme === 'light' ? 'Tungi' : 'Kunduzgi'}</span>
           </Button>
-
-          <Button
-            variant="outline"
-            size="sm"
-            icon="logout"
-            onClick={handleLogout}
-          >
-            <span className="topbar__btn-label">{t('logout')}</span>
+          <Button variant="outline" size="sm" icon="logout" onClick={onLogout}>
+            <span className="topbar__btn-label">Chiqish</span>
           </Button>
         </div>
       </header>
 
-      <Drawer
-        isOpen={isDrawerOpen}
-        onClose={() => setDrawerOpen(false)}
-        activeTab={activeTab}
-        setActiveTab={setActiveTab}
-        counts={counts}
-        onLogout={handleLogout}
-      />
+      <Drawer isOpen={isDrawerOpen} onClose={() => setDrawerOpen(false)} items={items} activeKey={activeKey} onSelect={onSelect} user={user} onLogout={onLogout} />
     </>
   );
 };

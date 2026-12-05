@@ -1,0 +1,97 @@
+import React, { useState } from 'react';
+import api, { errMsg } from '../../api';
+import Button from '../../components/ui/Button';
+import Icon from '../../components/ui/Icon';
+import { PasswordField } from '../../components/ui/FormField';
+import '../Login/login.css';
+
+// Koordinator bergan bir martalik havola orqali yangi parol o'rnatish
+export default function ResetPassword({ token }) {
+  const [password, setPassword] = useState('');
+  const [again, setAgain] = useState('');
+  const [error, setError] = useState('');
+  const [done, setDone] = useState(false);
+  const [busy, setBusy] = useState(false);
+
+  const submit = async (e) => {
+    e.preventDefault();
+    setError('');
+    if (password.length < 8) return setError('Parol kamida 8 belgidan iborat bo‘lsin');
+    if (password !== again) return setError('Parollar mos kelmadi');
+    setBusy(true);
+    try {
+      await api.post('/users/reset-password', { token, password });
+      setDone(true);
+    } catch (err) {
+      setError(errMsg(err));
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  return (
+    <div className="auth-shell">
+      <div className="card auth-card">
+        <div className="auth-brand">
+          <div className="auth-brand__mark" aria-hidden="true">A</div>
+          <div>
+            <span className="u-eyebrow">Parolni tiklash</span>
+            <h1 className="auth-brand__title">Yangi parol o‘rnatish</h1>
+          </div>
+        </div>
+
+        {done ? (
+          <>
+            <div className="alert alert--info">
+              <span className="alert__icon">
+                <Icon name="check-circle" size={18} />
+              </span>
+              <span>Parol yangilandi. Endi yangi parol bilan kirishingiz mumkin.</span>
+            </div>
+            <Button
+              variant="primary"
+              size="lg"
+              block
+              iconRight="arrow-right"
+              onClick={() => {
+                window.location.href = '/';
+              }}
+            >
+              Kirish sahifasiga o‘tish
+            </Button>
+          </>
+        ) : (
+          <form onSubmit={submit} className="auth-fields">
+            <PasswordField
+              label="Yangi parol (kamida 8 belgi)"
+              placeholder="••••••••"
+              required
+              value={password}
+              onChange={setPassword}
+            />
+            <PasswordField
+              label="Parolni takrorlang"
+              placeholder="••••••••"
+              required
+              value={again}
+              onChange={setAgain}
+            />
+
+            {error && (
+              <div className="alert alert--error" role="alert">
+                <span className="alert__icon">
+                  <Icon name="alert" size={16} />
+                </span>
+                <span>{error}</span>
+              </div>
+            )}
+
+            <Button type="submit" variant="primary" size="lg" block loading={busy}>
+              {busy ? 'Saqlanmoqda...' : 'Parolni saqlash'}
+            </Button>
+          </form>
+        )}
+      </div>
+    </div>
+  );
+}

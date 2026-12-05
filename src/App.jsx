@@ -1,72 +1,62 @@
 import React, { useEffect, useState } from 'react';
+import api, { clearToken, getToken } from './api';
 import Login from './pages/Login/login';
-import Dashboard from './pages/Dashboard/dashboard';
 import Register from './pages/Register/register';
-import Button from './components/ui/Button';
+import ResetPassword from './pages/Register/reset';
+import CoordinatorApp from './pages/coordinator/CoordinatorApp';
+import MentorApp from './pages/mentor/MentorApp';
+import InternApp from './pages/intern/InternApp';
+import { Loading, ToastHost } from './lib/ui';
 
-// Token ichidan rolni va muddatini xavfsiz o'qiydi (server baribir har so'rovda tekshiradi)
-const readToken = () => {
-  const token = localStorage.getItem('token');
-  if (!token) return null;
-  try {
-    const p = JSON.parse(atob(token.split('.')[1].replace(/-/g, '+').replace(/_/g, '/')));
-    if (p.exp && p.exp * 1000 < Date.now()) {
-      localStorage.clear();
-      return null;
-    }
-    return { role: p.role, id: p.id };
-  } catch {
-    localStorage.clear();
-    return null;
-  }
-};
+const readRoute = () => window.location.hash.replace(/^#\/?/, '');
 
-function App() {
-  const [auth, setAuth] = useState(readToken);
-  const params = new URLSearchParams(window.location.search);
+// Ochiq ro'yxatdan o'tish yo'q: /register faqat koordinator bergan taklif tokeni bilan ishlaydi
+export default function App() {
+  const [role, setRole] = useState(null);       // null = hali aniqlanmagan
+  const [booting, setBooting] = useState(!!getToken());
+  const [route, setRoute] = useState(readRoute());
 
   useEffect(() => {
-    const savedTheme = localStorage.getItem('theme') || 'light';
-    document.documentElement.setAttribute('data-theme', savedTheme);
+    const saved = localStorage.getItem('theme') || 'light';
+    document.documentElement.setAttribute('data-theme', saved);
+    const onHash = () => setRoute(readRoute());
+    window.addEventListener('hashchange', onHash);
+    return () => window.removeEventListener('hashchange', onHash);
   }, []);
 
-  // Taklif havolasi: /register?token=...
-  if (window.location.pathname === '/register' && params.get('token')) {
-    return <Register token={params.get('token')} />;
-  }
+  // Token bor bo'lsa, rolni serverdan olamiz (rol brauzerda saqlanmaydi, soxtalashtirib bo'lmaydi)
+  useEffect(() => {
+    if (!getToken()) return;
+    api.get('/users/me')
+      .then((r) => setRole(r.data.data.role))
+      .catch(() => { /* 401 bo'lsa api.js tokenni tozalab qayta yuklaydi */ })
+      .finally(() => setBooting(false));
+  }, []);
 
-  const logout = () => {
-    localStorage.clear();
-    setAuth(null);
+  const logout = () => { clearToken(); setRole(null); window.location.hash = ''; };
+  const navigate = (path) => { window.location.hash = `#/${path}`; };
+  const onLoginSuccess = () => {
+    setBooting(true);
+    api.get('/users/me').then((r) => { setRole(r.data.data.role); window.location.hash = ''; }).finally(() => setBooting(false));
   };
 
-  if (!auth) return <Login onLoginSuccess={() => setAuth(readToken())} />;
-  if (auth.role === 'coordinator') return <Dashboard onLogout={logout} />;
+  const params = new URLSearchParams(window.location.search);
+  const inviteToken = window.location.pathname.startsWith('/register') ? params.get('token') : null;
+  const resetToken = window.location.pathname.startsWith('/reset-password') ? params.get('token') : null;
 
-  // Mentor va amaliyotchi kabinetlari keyingi bosqichda (backend API'lari tayyor)
+  let page;
+  if (inviteToken) page = <Register token={inviteToken} />;
+  else if (resetToken) page = <ResetPassword token={resetToken} />;
+  else if (booting) page = <Loading text="Yuklanmoqda… (server uyg‘onayotgan bo‘lsa 1 daqiqagacha kutish mumkin)" />;
+  else if (!getToken() || !role) page = <Login onLoginSuccess={onLoginSuccess} />;
+  else if (role === 'coordinator') page = <CoordinatorApp route={route} navigate={navigate} onLogout={logout} />;
+  else if (role === 'mentor') page = <MentorApp route={route} navigate={navigate} onLogout={logout} />;
+  else page = <InternApp route={route} navigate={navigate} onLogout={logout} />;
+
   return (
-    <div
-      style={{
-        minHeight: '100vh',
-        display: 'flex',
-        alignItems: 'center',
-        justifyContent: 'center',
-        padding: '24px',
-      }}
-    >
-      <div className="card" style={{ maxWidth: 420, width: '100%', padding: '28px', textAlign: 'center' }}>
-        <h2 style={{ marginBottom: 8 }}>
-          {auth.role === 'mentor' ? 'Mentor kabineti' : 'Amaliyotchi kabineti'}
-        </h2>
-        <p className="u-muted" style={{ marginBottom: 20 }}>
-          Bu kabinet ustida ish davom etmoqda.
-        </p>
-        <Button variant="primary" icon="logout" onClick={logout}>
-          Chiqish
-        </Button>
-      </div>
-    </div>
+    <>
+      {page}
+      <ToastHost />
+    </>
   );
 }
-
-export default App;
