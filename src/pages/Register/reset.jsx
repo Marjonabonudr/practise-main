@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import api, { errMsg } from '../../api';
+import api, { clearToken, errMsg, getToken } from '../../api';
 import Button from '../../components/ui/Button';
 import Icon from '../../components/ui/Icon';
 import { PasswordField } from '../../components/ui/FormField';
@@ -12,6 +12,7 @@ export default function ResetPassword({ token }) {
   const [error, setError] = useState('');
   const [done, setDone] = useState(false);
   const [busy, setBusy] = useState(false);
+  const [hadSession] = useState(() => !!getToken()); // shu brauzerda boshqa akkaunt ochiq edimi
 
   const submit = async (e) => {
     e.preventDefault();
@@ -21,6 +22,7 @@ export default function ResetPassword({ token }) {
     setBusy(true);
     try {
       await api.post('/users/reset-password', { token, password });
+      clearToken();
       setDone(true);
     } catch (err) {
       setError(errMsg(err));
@@ -39,6 +41,13 @@ export default function ResetPassword({ token }) {
             <h1 className="auth-brand__title">Yangi parol o‘rnatish</h1>
           </div>
         </div>
+
+        {!done && hadSession && (
+          <div className="alert alert--warn" role="status">
+            <span className="alert__icon"><Icon name="info" size={16} /></span>
+            <span>Bu brauzerda boshqa akkaunt ochiq. Saqlagach u tizimdan chiqariladi va yangi akkaunt bilan kirasiz.</span>
+          </div>
+        )}
 
         {done ? (
           <>

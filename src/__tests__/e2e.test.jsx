@@ -224,6 +224,34 @@ describe('Interfeys + backend (haqiqiy so‘rovlar)', () => {
     expect(stats.startedWork).toBe(0); // taklif "ish boshlagan"ni oshirmaydi
   });
 
+  test('Taklif havolasi: brauzerda koordinator ochiq tursa ham, ro‘yxatdan o‘tgach eski sessiya o‘chadi va yangi akkaunt o‘z roli bilan kiradi', async () => {
+    const user = userEvent.setup();
+    const email = `yangi_${uniq()}@e2e.uz`;
+    const stu = (await http('POST', '/students', { fullName: `Taklif ${uniq()}`, email, phone: '+998901234567', field: 'QA' }, fx.ct)).j.data;
+    const inv = await http('POST', '/users/invite', { role: 'intern', studentId: stu.id }, fx.ct);
+    const token = tokenOf(inv.j.data.inviteLink);
+
+    // brauzerda koordinator sessiyasi ochiq
+    localStorage.clear();
+    localStorage.setItem('token', fx.ct);
+    window.history.pushState({}, '', `/register?token=${token}`);
+    render(<App />);
+    expect(await screen.findByText(/Bu brauzerda boshqa akkaunt ochiq/i)).toBeInTheDocument();
+    await user.type(screen.getAllByPlaceholderText('••••••••')[0], PASS);
+    await user.type(screen.getAllByPlaceholderText('••••••••')[1], PASS);
+    await user.click(screen.getByRole('button', { name: /Akkaunt yaratish/i }));
+    expect(await screen.findByText(/Akkaunt yaratildi/i)).toBeInTheDocument();
+    expect(localStorage.getItem('token')).toBeNull(); // koordinator sessiyasi o'chirildi
+
+    // kirish sahifasi -> o'quvchi sifatida kiradi (koordinator emas)
+    cleanup();
+    window.history.pushState({}, '', '/');
+    await loginUI(user, email, PASS);
+    expect(await screen.findByText(/Bugun|Sizga hali amaliyot biriktirilmagan/i)).toBeInTheDocument();
+    expect(screen.queryByText(/Boshqaruv paneli/i)).toBeNull();
+    expect(screen.getAllByText('Amaliyotchi').length).toBeGreaterThan(0); // menyu sarlavhasi: rol serverdan keladi
+  });
+
   test('Rol xavfsizligi: amaliyotchi koordinator sahifalarini ko‘rmaydi; ro‘yxatdan o‘tish tokensiz mavjud emas', async () => {
     const user = userEvent.setup();
     await loginUI(user, fx.sEmail, PASS);
