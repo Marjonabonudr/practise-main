@@ -252,6 +252,24 @@ describe('Interfeys + backend (haqiqiy so‘rovlar)', () => {
     expect(screen.getAllByText('Amaliyotchi').length).toBeGreaterThan(0); // menyu sarlavhasi: rol serverdan keladi
   });
 
+  test('Taklif sahifasi qaysi email uchun akkaunt ochilayotganini ko‘rsatadi; kirish sahifasi shu emailni oldindan to‘ldiradi (brauzer xotirasiga yozmasdan)', async () => {
+    const email = `ko_rsat_${uniq()}@e2e.uz`;
+    const stu = (await http('POST', '/students', { fullName: `Prefill ${uniq()}`, email, phone: '+998901234567', field: 'QA' }, fx.ct)).j.data;
+    const inv = await http('POST', '/users/invite', { role: 'intern', studentId: stu.id }, fx.ct);
+    localStorage.clear();
+    window.history.pushState({}, '', `/register?token=${tokenOf(inv.j.data.inviteLink)}`);
+    render(<App />);
+    expect(await screen.findByText(email)).toBeInTheDocument();
+
+    cleanup();
+    window.history.pushState({}, '', `/?email=${encodeURIComponent(email)}`);
+    render(<App />);
+    expect((await screen.findByLabelText(/Email/i)).value).toBe(email);
+    expect(window.location.search).toBe(''); // email manzil satrida qolmaydi
+    expect(localStorage.getItem('token')).toBeNull();
+    window.history.pushState({}, '', '/');
+  });
+
   test('Rol xavfsizligi: amaliyotchi koordinator sahifalarini ko‘rmaydi; ro‘yxatdan o‘tish tokensiz mavjud emas', async () => {
     const user = userEvent.setup();
     await loginUI(user, fx.sEmail, PASS);

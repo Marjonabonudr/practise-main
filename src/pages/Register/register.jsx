@@ -5,6 +5,17 @@ import Icon from '../../components/ui/Icon';
 import { PasswordField } from '../../components/ui/FormField';
 import '../Login/login.css';
 
+// Taklif tokeni ichidagi emailni faqat KO'RSATISH uchun o'qiymiz (kimning akkaunti ochilayotgani ko'rinsin).
+// Imzo serverda tekshiriladi; bu yerda hech narsa ishonib qo'yilmaydi.
+const emailFromToken = (token) => {
+  try {
+    const b64 = token.split('.')[1].replace(/-/g, '+').replace(/_/g, '/');
+    return JSON.parse(decodeURIComponent(escape(atob(b64)))).email || '';
+  } catch {
+    return '';
+  }
+};
+
 // Taklif havolasi orqali parol o'rnatish (rol va email tokenning ichida, foydalanuvchi o'zgartira olmaydi)
 export default function Register({ token }) {
   const [password, setPassword] = useState('');
@@ -13,6 +24,7 @@ export default function Register({ token }) {
   const [done, setDone] = useState(false);
   const [busy, setBusy] = useState(false);
   const [hadSession] = useState(() => !!getToken()); // shu brauzerda boshqa akkaunt ochiq edimi
+  const [inviteEmail] = useState(() => emailFromToken(token));
 
   const submit = async (e) => {
     e.preventDefault();
@@ -49,13 +61,19 @@ export default function Register({ token }) {
           </div>
         )}
 
+        {inviteEmail && (
+          <div className="note">
+            Akkaunt emaili: <b>{inviteEmail}</b>
+          </div>
+        )}
+
         {done ? (
           <>
             <div className="alert alert--info">
               <span className="alert__icon">
                 <Icon name="check-circle" size={18} />
               </span>
-              <span>Akkaunt yaratildi. Endi tizimga kirishingiz mumkin.</span>
+              <span>Akkaunt yaratildi. {inviteEmail ? <>Kirish sahifasida <b>{inviteEmail}</b> va yangi parolingizni kiriting.</> : 'Endi tizimga kirishingiz mumkin.'}</span>
             </div>
             <Button
               variant="primary"
@@ -63,7 +81,7 @@ export default function Register({ token }) {
               block
               iconRight="arrow-right"
               onClick={() => {
-                window.location.href = '/';
+                window.location.href = inviteEmail ? `/?email=${encodeURIComponent(inviteEmail)}` : '/';
               }}
             >
               Kirish sahifasiga o‘tish

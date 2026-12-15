@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import api, { errMsg, setToken } from '../../api';
 import Button from '../../components/ui/Button';
 import Icon from '../../components/ui/Icon';
@@ -7,10 +7,14 @@ import './login.css';
 
 // Faqat o'zbek lotin interfeysi (TZ 1). Ochiq ro'yxatdan o'tish yo'q: akkaunt faqat taklif havolasi orqali ochiladi.
 const Login = ({ onLoginSuccess }) => {
-  const [email, setEmail] = useState('');
+  // Ro'yxatdan o'tgandan keyin /?email=... bilan keladi: yangi akkaunt emailini oldindan to'ldiramiz (saqlanmaydi)
+  const [email, setEmail] = useState(() => new URLSearchParams(window.location.search).get('email') || '');
   const [password, setPassword] = useState('');
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
+  useEffect(() => {
+    if (window.location.search.includes('email=')) window.history.replaceState({}, '', '/'); // email manzil satrida qolmasin
+  }, []);
   const [theme, setTheme] = useState(() => document.documentElement.getAttribute('data-theme') || 'light');
 
   const toggleTheme = () => {
